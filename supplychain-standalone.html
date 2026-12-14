@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>📦 Supply Chain Management</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #0a0f1a;
+            color: #e2e8f0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .app {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 16px 0;
+            border-bottom: 1px solid #1a2332;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-green {
+            background: #10b981;
+            color: #fff;
+        }
+        .btn-green:hover {
+            background: #059669;
+        }
+
+        .btn-red {
+            background: #ef4444;
+            color: #fff;
+        }
+        .btn-red:hover {
+            background: #dc2626;
+        }
+
+        .btn-blue {
+            background: #3b82f6;
+            color: #fff;
+        }
+        .btn-blue:hover {
+            background: #2563eb;
+        }
+
+        .btn-gray {
+            background: #1a2332;
+            color: #94a3b8;
+        }
+        .btn-gray:hover {
+            background: #2a3342;
+        }
+
+        .status-badge {
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .status-stopped {
+            background: #2a1a1a;
+            color: #ef4444;
+        }
+
+        .status-running {
+            background: #0a2e1a;
+            color: #10b981;
+        }
+
+        /* KPI GRID */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .kpi-card {
+            background: #111a26;
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid #1a2332;
+            text-align: center;
+        }
+
+        .kpi-card .label {
+            font-size: 11px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-card .value {
+            font-size: 22px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .value-blue {
+            color: #3b82f6;
+        }
+        .value-green {
+            color: #10b981;
+        }
+        .value-yellow {
+            color: #f59e0b;
+        }
+        .value-red {
+            color: #ef4444;
+        }
+        .value-purple {
+            color: #8b5cf6;
+        }
+
+        /* TABS */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #1a2332;
+            padding-bottom: 10px;
+            margin-bottom: 18px;
+        }
+
+        .tab-btn {
+            padding: 7px 16px;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .tab-btn:hover {
+            background: #1a2332;
+            color: #e2e8f0;
+        }
+
+        .tab-btn.active {
+            background: #1a2332;
+            color: #3b82f6;
+        }
+
+        /* TAB CONTENT */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* TABLE */
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            text-align: left;
+            padding: 10px 12px;
+            background: #111a26;
+            color: #94a3b8;
+            font-weight: 600;
+            border-bottom: 1px solid #1a2332;
+        }
+
+        td {
+            padding: 9px 12px;
+            border-bottom: 1px solid #111a26;
+        }
+
+        tr:hover td {
+            background: #111a26;
+        }
+
+        .badge {
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .badge-pending {
+            background: #f59e0b;
+            color: #1a1a1a;
+        }
+        .badge-processing {
+            background: #8b5cf6;
+            color: #fff;
+        }
+        .badge-shipped {
+            background: #3b82f6;
+            color: #fff;
+        }
+        .badge-in_transit {
+            background: #06b6d4;
+            color: #fff;
+        }
+        .badge-delivered {
+            background: #10b981;
+            color: #fff;
+        }
+        .badge-cancelled {
+            background: #ef4444;
+            color: #fff;
+        }
+        .badge-available {
+            background: #10b981;
+            color: #fff;
+        }
+        .badge-on_route {
+            background: #3b82f6;
+            color: #fff;
+        }
+        .badge-loading {
+            background: #f59e0b;
+            color: #1a1a1a;
+        }
+        .badge-low {
+            background: #f59e0b;
+            color: #1a1a1a;
+        }
+        .badge-normal {
+            background: #10b981;
+            color: #fff;
+        }
+
+        .priority-low {
+            background: #6b7280;
+            color: #fff;
+        }
+        .priority-medium {
+            background: #3b82f6;
+            color: #fff;
+        }
+        .priority-high {
+            background: #f59e0b;
+            color: #1a1a1a;
+        }
+        .priority-urgent {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        /* CHARTS */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-top: 12px;
+        }
+
+        .chart-card {
+            background: #111a26;
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid #1a2332;
+        }
+
+        .chart-card h4 {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .chart-card.full {
+            grid-column: 1 / -1;
+        }
+
+        .chart-box {
+            height: 180px;
+            position: relative;
+        }
+
+        /* MAP */
+        .map-box {
+            height: 300px;
+            background: #0d1520;
+            border-radius: 10px;
+            border: 1px solid #1a2332;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+        }
+
+        .map-box .big {
+            font-size: 48px;
+            margin-bottom: 8px;
+        }
+
+        .map-vehicles {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .map-vehicles .tag {
+            background: #111a26;
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid #3b82f6;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend {
+            display: flex;
+            gap: 18px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .dot-blue {
+            background: #3b82f6;
+        }
+        .dot-green {
+            background: #10b981;
+        }
+        .dot-yellow {
+            background: #f59e0b;
+        }
+        .dot-gray {
+            background: #6b7280;
+        }
+
+        /* TRACKING */
+        .track-box {
+            background: #111a26;
+            border: 1px solid #1a2332;
+            border-radius: 10px;
+            padding: 18px;
+            min-height: 120px;
+            margin-top: 10px;
+        }
+
+        .track-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .progress-track {
+            width: 100%;
+            background: #1a2332;
+            border-radius: 10px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .progress-track .fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 10px;
+            margin: 8px 0 12px 0;
+        }
+
+        .search-row input {
+            flex: 1;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #1a2332;
+            background: #111a26;
+            color: #e2e8f0;
+            font-size: 13px;
+        }
+
+        .search-row input::placeholder {
+            color: #64748b;
+        }
+
+        .search-row input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        /* NOTIFICATION */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1a2332;
+            color: #e2e8f0;
+            padding: 12px 20px;
+            border-radius: 8px;
+            border-left: 4px solid #3b82f6;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 9999;
+            max-width: 400px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(80px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 700px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            .track-grid {
+                grid-template-columns: 1fr;
+            }
+            .kpi-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+        @media (max-width: 450px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .tabs {
+                gap: 3px;
+            }
+            .tab-btn {
+                padding: 5px 10px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+
+        <!-- HEADER -->
+        <div class="header">
+            <h1>📦 Supply Chain</h1>
+            <div class="controls">
+                <span id="statusLabel" class="status-badge status-stopped">⏹ Stopped</span>
+                <button class="btn btn-green" onclick="startSim()">▶ Run</button>
+                <button class="btn btn-red" onclick="resetSim()">⏹ Reset</button>
+                <button class="btn btn-blue" onclick="addOrder()">➕ Order</button>
+            </div>
+        </div>
+
+        <!-- KPI -->
+        <div class="kpi-grid">
+            <div class="kpi-card"><div class="label">Total Orders</div><div class="value value-blue" id="kpi-total">0</div></div>
+            <div class="kpi-card"><div class="label">Pending</div><div class="value value-yellow" id="kpi-pending">0</div></div>
+            <div class="kpi-card"><div class="label">On-Time Rate</div><div class="value value-green" id="kpi-ontime">0%</div></div>
+            <div class="kpi-card"><div class="label">Inventory Value</div><div class="value value-green" id="kpi-inv">$0</div></div>
+            <div class="kpi-card"><div class="label">Active Vehicles</div><div class="value value-blue" id="kpi-vehicles">0</div></div>
+            <div class="kpi-card"><div class="label">Low Stock</div><div class="value value-red" id="kpi-low">0</div></div>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('orders')">📋 Orders</button>
+            <button class="tab-btn" onclick="switchTab('inventory')">📦 Inventory</button>
+            <button class="tab-btn" onclick="switchTab('vehicles')">🚚 Vehicles</button>
+            <button class="tab-btn" onclick="switchTab('warehouses')">🏭 Warehouses</button>
+            <button class="tab-btn" onclick="switchTab('map')">🗺️ Map</button>
+            <button class="tab-btn" onclick="switchTab('analytics')">📈 Analytics</button>
+            <button class="tab-btn" onclick="switchTab('tracking')">📍 Tracking</button>
+        </div>
+
+        <!-- ===== ORDERS ===== -->
+        <div id="tab-orders" class="tab-content active">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <h3 style="color:#e2e8f0;font-size:16px;">Recent Orders</h3>
+                <button class="btn btn-blue" onclick="addOrder()" style="font-size:12px;">➕ Add Order</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>#</th><th>Customer</th><th>Product</th><th>Qty</th><th>Total</th><th>Status</th><th>Priority</th><th></th></tr></thead>
+                    <tbody id="orders-body"><tr><td colspan="8" style="text-align:center;color:#64748b;">No orders. Click "Run".</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ===== INVENTORY ===== -->
+        <div id="tab-inventory" class="tab-content">
+            <h3 style="color:#e2e8f0;font-size:16px;">Inventory</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Product</th><th>SKU</th><th>Warehouse</th><th>Qty</th><th>Reorder</th><th>Status</th></tr></thead>
+                    <tbody id="inventory-body"><tr><td colspan="6" style="text-align:center;color:#64748b;">No inventory.</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ===== VEHICLES ===== -->
+        <div id="tab-vehicles" class="tab-content">
+            <h3 style="color:#e2e8f0;font-size:16px;">Fleet</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Vehicle</th><th>Type</th><th>Driver</th><th>Load</th><th>Status</th><th>Order</th></tr></thead>
+                    <tbody id="vehicles-body"><tr><td colspan="6" style="text-align:center;color:#64748b;">No vehicles.</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ===== WAREHOUSES ===== -->
+        <div id="tab-warehouses" class="tab-content">
+            <h3 style="color:#e2e8f0;font-size:16px;">Warehouses</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Name</th><th>Code</th><th>City</th><th>Capacity</th><th>Stock</th><th>Utilization</th></tr></thead>
+                    <tbody id="warehouses-body"><tr><td colspan="6" style="text-align:center;color:#64748b;">No warehouses.</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ===== MAP ===== -->
+        <div id="tab-map" class="tab-content">
+            <h3 style="color:#e2e8f0;font-size:16px;">Live Map</h3>
+            <div class="map-box">
+                <div class="big">🗺️</div>
+                <p>Vehicle locations will appear here</p>
+                <p style="font-size:12px;color:#64748b;">Click "Run" to start</p>
+                <div class="map-vehicles" id="map-vehicles"></div>
+            </div>
+            <div class="legend">
+                <span class="legend-item"><span class="dot dot-blue"></span> In Transit</span>
+                <span class="legend-item"><span class="dot dot-green"></span> Delivered</span>
+                <span class="legend-item"><span class="dot dot-yellow"></span> Loading</span>
+                <span class="legend-item"><span class="dot dot-gray"></span> Available</span>
+            </div>
+        </div>
+
+        <!-- ===== ANALYTICS ===== -->
+        <div id="tab-analytics" class="tab-content">
+            <h3 style="color:#e2e8f0;font-size:16px;">Analytics</h3>
+            <div class="charts-grid">
+                <div class="chart-card"><h4>📊 Order Trend</h4><div class="chart-box"><canvas id="chart-orders"></canvas></div></div>
+                <div class="chart-card"><h4>📊 Delivery Performance</h4><div class="chart-box"><canvas id="chart-delivery"></canvas></div></div>
+                <div class="chart-card full"><h4>📊 Inventory Levels</h4><div class="chart-box"><canvas id="chart-inventory"></canvas></div></div>
+            </div>
+        </div>
+
+        <!-- ===== TRACKING ===== -->
+        <div id="tab-tracking" class="tab-content">
+            <h3 style="color:#e2e8f0;font-size:16px;">Track Order</h3>
+            <div class="search-row">
+                <input id="trackInput" placeholder="Enter order # (e.g. ORD-0001)" />
+                <button class="btn btn-blue" onclick="trackOrder()">🔍 Track</button>
+            </div>
+            <div class="track-box" id="trackResult">
+                <p style="color:#64748b;text-align:center;">Enter an order number</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ============================================
+        // DATA
+        // ============================================
+        const DATA = {
+            running: false,
+            interval: null,
+            orders: [],
+            inventory: [],
+            vehicles: [],
+            warehouses: [],
+            nextId: 1,
+            orderCount: 0
+        };
+
+        const PRODUCTS = [
+            { id: 1, name: 'Laptop Pro', sku: 'LAP-001', price: 1200 },
+            { id: 2, name: 'Smartphone X', sku: 'PHN-001', price: 800 },
+            { id: 3, name: 'Headphones', sku: 'AUD-001', price: 150 },
+            { id: 4, name: 'Running Shoes', sku: 'SHO-001', price: 100 },
+            { id: 5, name: 'Winter Jacket', sku: 'APP-001', price: 200 },
+            { id: 6, name: 'Coffee Pack', sku: 'FOD-001', price: 25 },
+            { id: 7, name: 'Vitamin C', sku: 'PHA-001', price: 20 },
+            { id: 8, name: 'Towel Set', sku: 'HOM-001', price: 40 },
+            { id: 9, name: 'Desk Lamp', sku: 'HOM-002', price: 60 },
+            { id: 10, name: 'Yoga Mat', sku: 'SPO-001', price: 35 }
+        ];
+
+        const WAREHOUSES = [
+            { id: 1, name: 'Mumbai Hub', code: 'WH-MUM', city: 'Mumbai', capacity: 5000 },
+            { id: 2, name: 'Delhi Hub', code: 'WH-DEL', city: 'Delhi', capacity: 4000 },
+            { id: 3, name: 'Bangalore Hub', code: 'WH-BLR', city: 'Bangalore', capacity: 3000 },
+            { id: 4, name: 'Chennai Hub', code: 'WH-CHN', city: 'Chennai', capacity: 3500 },
+            { id: 5, name: 'Hyderabad Hub', code: 'WH-HYD', city: 'Hyderabad', capacity: 2500 }
+        ];
+
+        const VEHICLES = [
+            { id: 1, number: 'VEH-001', type: 'Truck', driver: 'Rahul Sharma', capacity: 500 },
+            { id: 2, number: 'VEH-002', type: 'Van', driver: 'Priya Patel', capacity: 300 },
+            { id: 3, number: 'VEH-003', type: 'Truck', driver: 'Amit Kumar', capacity: 500 },
+            { id: 4, number: 'VEH-004', type: 'Van', driver: 'Sunita Reddy', capacity: 300 },
+            { id: 5, number: 'VEH-005', type: 'Motorcycle', driver: 'Vikram Singh', capacity: 100 },
+            { id: 6, number: 'VEH-006', type: 'Truck', driver: 'Ananya Gupta', capacity: 500 }
+        ];
+
+        const CUSTOMERS = ['Acme Corp', 'Tech Solutions', 'Global Traders', 'Smart Retail', 'Eco Store', 'City Mart', 'Online Shop'];
+        const CITIES = ['Mumbai', 'Delhi', 'Bangalore', 'Chennai', 'Hyderabad', 'Pune', 'Kolkata'];
+        const STATUSES = ['pending', 'processing', 'shipped', 'in_transit', 'delivered'];
+        const PRIORITIES = ['low', 'medium', 'high', 'urgent'];
+
+        // ============================================
+        // INIT
+        // ============================================
+        function init() {
+            DATA.warehouses = WAREHOUSES.map(w => ({
+                ...w,
+                stock: Math.floor(Math.random() * 1500) + 500,
+                utilization: Math.floor(Math.random() * 60) + 20
+            }));
+
+            DATA.vehicles = VEHICLES.map(v => ({
+                ...v,
+                load: 0,
+                status: 'available',
+                assignedOrder: null,
+                lat: 19 + Math.random() * 2,
+                lng: 72 + Math.random() * 2
+            }));
+
+            generateInventory();
+            for (let i = 0; i < 3; i++) generateOrder();
+            renderAll();
+            toast('✅ Supply Chain ready. Click "Run" to start.');
+        }
+
+        function generateInventory() {
+            DATA.inventory = [];
+            for (const p of PRODUCTS) {
+                const w = WAREHOUSES[Math.floor(Math.random() * WAREHOUSES.length)];
+                DATA.inventory.push({
+                    id: DATA.inventory.length + 1,
+                    productId: p.id,
+                    productName: p.name,
+                    sku: p.sku,
+                    price: p.price,
+                    warehouseId: w.id,
+                    warehouseName: w.name,
+                    quantity: Math.floor(Math.random() * 200) + 30,
+                    reorderLevel: 30
+                });
+            }
+        }
+
+        // ============================================
+        // ORDER
+        // ============================================
+        function generateOrder() {
+            const customer = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+            const city = CITIES[Math.floor(Math.random() * CITIES.length)];
+            const product = PRODUCTS[Math.floor(Math.random() * PRODUCTS.length)];
+            const qty = Math.floor(Math.random() * 8) + 1;
+            const priority = PRIORITIES[Math.floor(Math.random() * PRIORITIES.length)];
+            const status = STATUSES[Math.floor(Math.random() * 3)];
+
+            DATA.orderCount++;
+            const order = {
+                id: DATA.nextId++,
+                number: 'ORD-' + String(DATA.orderCount).padStart(4, '0'),
+                customer,
+                city,
+                product: product.name,
+                productId: product.id,
+                quantity: qty,
+                price: product.price,
+                total: product.price * qty,
+                status,
+                priority,
+                createdAt: new Date().toISOString(),
+                assignedVehicle: null
+            };
+
+            DATA.orders.unshift(order);
+            if (status === 'shipped' || status === 'in_transit') assignVehicle(order);
+            return order;
+        }
+
+        function assignVehicle(order) {
+            const v = DATA.vehicles.find(v => v.status === 'available');
+            if (v) {
+                v.status = 'on_route';
+                v.assignedOrder = order.id;
+                v.load = Math.floor(Math.random() * 200) + 50;
+                order.assignedVehicle = v.id;
+            }
+        }
+
+        function addOrder() {
+            if (!DATA.running) startSim();
+            const o = generateOrder();
+            renderAll();
+            toast('✅ Order ' + o.number + ' created');
+        }
+
+        // ============================================
+        // SIMULATION
+        // ============================================
+        function startSim() {
+            if (DATA.running) return;
+            DATA.running = true;
+            document.getElementById('statusLabel').className = 'status-badge status-running';
+            document.getElementById('statusLabel').textContent = '▶ Running';
+
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => { generateOrder();
+                    renderAll(); }, i * 500);
+            }
+
+            DATA.interval = setInterval(() => {
+                if (Math.random() < 0.4) generateOrder();
+                updateVehicles();
+                updateOrders();
+                renderAll();
+            }, 3000);
+
+            toast('🚀 Simulation started');
+        }
+
+        function stopSim() {
+            DATA.running = false;
+            if (DATA.interval) { clearInterval(DATA.interval);
+                DATA.interval = null; }
+            document.getElementById('statusLabel').className = 'status-badge status-stopped';
+            document.getElementById('statusLabel').textContent = '⏹ Stopped';
+            toast('⏹ Stopped');
+        }
+
+        function resetSim() {
+            stopSim();
+            DATA.orders = [];
+            DATA.inventory = [];
+            DATA.nextId = 1;
+            DATA.orderCount = 0;
+            DATA.vehicles = VEHICLES.map(v => ({
+                ...v,
+                load: 0,
+                status: 'available',
+                assignedOrder: null,
+                lat: 19 + Math.random() * 2,
+                lng: 72 + Math.random() * 2
+            }));
+            generateInventory();
+            renderAll();
+            toast('🔄 Reset complete');
+        }
+
+        function updateVehicles() {
+            for (const v of DATA.vehicles) {
+                if (v.status === 'on_route') {
+                    v.lat += (Math.random() - 0.5) * 0.005;
+                    v.lng += (Math.random() - 0.5) * 0.005;
+                    v.lat = Math.max(8, Math.min(35, v.lat));
+                    v.lng = Math.max(68, Math.min(97, v.lng));
+                }
+            }
+        }
+
+        function updateOrders() {
+            for (const o of DATA.orders) {
+                if (o.status === 'pending' && Math.random() < 0.2) o.status = 'processing';
+                else if (o.status === 'processing' && Math.random() < 0.15) { o.status = 'shipped';
+                    assignVehicle(o); } else if (o.status === 'shipped' && Math.random() < 0.1) o.status = 'in_transit';
+                else if (o.status === 'in_transit' && Math.random() < 0.05) {
+                    o.status = 'delivered';
+                    if (o.assignedVehicle) {
+                        const v = DATA.vehicles.find(v => v.id === o.assignedVehicle);
+                        if (v) { v.status = 'available';
+                            v.assignedOrder = null;
+                            v.load = 0; }
+                    }
+                }
+            }
+        }
+
+        // ============================================
+        // RENDER
+        // ============================================
+        function renderAll() {
+            renderOrders();
+            renderInventory();
+            renderVehicles();
+            renderWarehouses();
+            renderMap();
+            renderKPIs();
+            renderCharts();
+        }
+
+        function renderKPIs() {
+            const total = DATA.orders.length;
+            const pending = DATA.orders.filter(o => o.status === 'pending' || o.status === 'processing').length;
+            const delivered = DATA.orders.filter(o => o.status === 'delivered').length;
+            const invVal = DATA.inventory.reduce((s, i) => s + i.quantity * i.price, 0);
+            const active = DATA.vehicles.filter(v => v.status === 'on_route').length;
+            const low = DATA.inventory.filter(i => i.quantity <= i.reorderLevel).length;
+
+            document.getElementById('kpi-total').textContent = total;
+            document.getElementById('kpi-pending').textContent = pending;
+            document.getElementById('kpi-ontime').textContent = total > 0 ? Math.round((delivered / total) * 100) + '%' : '0%';
+            document.getElementById('kpi-inv').textContent = '$' + invVal.toLocaleString();
+            document.getElementById('kpi-vehicles').textContent = active;
+            document.getElementById('kpi-low').textContent = low;
+        }
+
+        function renderOrders() {
+            const tbody = document.getElementById('orders-body');
+            if (!DATA.orders.length) { tbody.innerHTML =
+            '<tr><td colspan="8" style="text-align:center;color:#64748b;">No orders</td></tr>'; return; }
+            tbody.innerHTML = DATA.orders.slice(0, 30).map(o => `
+                <tr>
+                    <td><strong>${o.number}</strong></td>
+                    <td>${o.customer}</td>
+                    <td>${o.product}</td>
+                    <td>${o.quantity}</td>
+                    <td>$${o.total.toFixed(2)}</td>
+                    <td><span class="badge badge-${o.status}">${o.status}</span></td>
+                    <td><span class="badge priority-${o.priority}">${o.priority}</span></td>
+                    <td><button onclick="trackOrder('${o.number}')" style="background:#3b82f6;color:#fff;border:none;padding:2px 10px;border-radius:4px;cursor:pointer;font-size:11px;">📍</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function renderInventory() {
+            const tbody = document.getElementById('inventory-body');
+            if (!DATA.inventory.length) { tbody.innerHTML =
+            '<tr><td colspan="6" style="text-align:center;color:#64748b;">No inventory</td></tr>'; return; }
+            tbody.innerHTML = DATA.inventory.slice(0, 30).map(i => {
+                const low = i.quantity <= i.reorderLevel;
+                return `
+                    <tr>
+                        <td>${i.productName}</td>
+                        <td>${i.sku}</td>
+                        <td>${i.warehouseName}</td>
+                        <td style="${low?'color:#ef4444;font-weight:bold;':''}">${i.quantity}</td>
+                        <td>${i.reorderLevel}</td>
+                        <td><span class="badge ${low?'badge-low':'badge-normal'}">${low?'⚠️ Low':'✅ OK'}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderVehicles() {
+            const tbody = document.getElementById('vehicles-body');
+            if (!DATA.vehicles.length) { tbody.innerHTML =
+            '<tr><td colspan="6" style="text-align:center;color:#64748b;">No vehicles</td></tr>'; return; }
+            tbody.innerHTML = DATA.vehicles.map(v => {
+                const order = DATA.orders.find(o => o.id === v.assignedOrder);
+                return `
+                    <tr>
+                        <td><strong>${v.number}</strong></td>
+                        <td>${v.type}</td>
+                        <td>${v.driver}</td>
+                        <td>${v.load}/${v.capacity}</td>
+                        <td><span class="badge badge-${v.status}">${v.status}</span></td>
+                        <td>${order ? order.number : '—'}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderWarehouses() {
+            const tbody = document.getElementById('warehouses-body');
+            if (!DATA.warehouses.length) { tbody.innerHTML =
+            '<tr><td colspan="6" style="text-align:center;color:#64748b;">No warehouses</td></tr>'; return; }
+            tbody.innerHTML = DATA.warehouses.map(w => `
+                <tr>
+                    <td><strong>${w.name}</strong></td>
+                    <td>${w.code}</td>
+                    <td>${w.city}</td>
+                    <td>${w.capacity.toLocaleString()}</td>
+                    <td>${w.stock.toLocaleString()}</td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <div style="flex:1;background:#1a2332;border-radius:10px;height:8px;overflow:hidden;">
+                                <div style="width:${w.utilization}%;background:${w.utilization>80?'#ef4444':w.utilization>60?'#f59e0b':'#10b981'};height:100%;border-radius:10px;"></div>
+                            </div>
+                            <span style="font-size:11px;color:#94a3b8;">${w.utilization}%</span>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderMap() {
+            const container = document.getElementById('map-vehicles');
+            const active = DATA.vehicles.filter(v => v.status === 'on_route');
+            if (!active.length) { container.innerHTML = '<span style="color:#64748b;">No vehicles in transit</span>'; return; }
+            container.innerHTML = active.map(v =>
+                `<span class="tag">🚚 ${v.number} <span style="font-size:9px;color:#94a3b8;">${v.driver}</span></span>`
+            ).join('');
+        }
+
+        // ============================================
+        // CHARTS
+        // ============================================
+        let chartInstances = {};
+
+        function renderCharts() {
+            if (typeof Chart === 'undefined') return;
+            const orders = DATA.orders;
+            if (!orders.length) return;
+
+            Object.values(chartInstances).forEach(c => c.destroy());
+            chartInstances = {};
+
+            // Orders trend
+            const ctx1 = document.getElementById('chart-orders');
+            if (ctx1) {
+                const labels = orders.slice(0, 10).map((_, i) => '#' + (orders.length - i));
+                const counts = orders.slice(0, 10).map((_, i) => i + 1);
+                chartInstances.orders = new Chart(ctx1, {
+                    type: 'line',
+                    data: {
+                        labels: labels.reverse(),
+                        datasets: [{ label: 'Orders', data: counts.reverse(), borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59,130,246,0.1)', fill: true, tension: 0.4 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#94a3b8' } } },
+                        scales: { x: { ticks: { color: '#64748b' } }, y: { ticks: { color: '#64748b' } } } }
+                });
+            }
+
+            // Delivery
+            const ctx2 = document.getElementById('chart-delivery');
+            if (ctx2) {
+                const delivered = orders.filter(o => o.status === 'delivered').length;
+                const pending = orders.length - delivered;
+                chartInstances.delivery = new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: { labels: ['Delivered', 'Pending'], datasets: [{ data: [delivered, pending],
+                            backgroundColor: ['#10b981', '#f59e0b'] }] },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#94a3b8' } } } }
+                });
+            }
+
+            // Inventory
+            const ctx3 = document.getElementById('chart-inventory');
+            if (ctx3) {
+                const inv = DATA.inventory.slice(0, 8);
+                chartInstances.inventory = new Chart(ctx3, {
+                    type: 'bar',
+                    data: {
+                        labels: inv.map(i => i.productName),
+                        datasets: [{ label: 'Stock', data: inv.map(i => i.quantity),
+                            backgroundColor: inv.map(i => i.quantity > 100 ? '#10b981' : '#f59e0b') }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#94a3b8' } } },
+                        scales: { x: { ticks: { color: '#64748b' } }, y: { ticks: { color: '#64748b' } } } }
+                });
+            }
+        }
+
+        // ============================================
+        // TRACKING
+        // ============================================
+        function trackOrder(number) {
+            const input = document.getElementById('trackInput');
+            const target = number || input.value.trim();
+            const box = document.getElementById('trackResult');
+
+            if (!target) { box.innerHTML = '<p style="color:#f59e0b;text-align:center;">⚠️ Enter an order number</p>'; return; }
+
+            const order = DATA.orders.find(o => o.number === target);
+            if (!order) { box.innerHTML =
+                `<p style="color:#ef4444;text-align:center;">❌ Order ${target} not found</p>`; return; }
+
+            const vehicle = order.assignedVehicle ? DATA.vehicles.find(v => v.id === order.assignedVehicle) : null;
+            const progress = ['pending', 'processing'].includes(order.status) ? 20 :
+                order.status === 'shipped' ? 40 :
+                order.status === 'in_transit' ? 70 :
+                order.status === 'delivered' ? 100 : 0;
+
+            box.innerHTML = `
+                <div class="track-grid">
+                    <div>
+                        <h4 style="color:#e2e8f0;margin-bottom:8px;">📋 Order</h4>
+                        <p><strong>${order.number}</strong> — ${order.customer}</p>
+                        <p>${order.product} × ${order.quantity} = $${order.total.toFixed(2)}</p>
+                        <p><span class="badge badge-${order.status}">${order.status}</span>
+                        <span class="badge priority-${order.priority}">${order.priority}</span></p>
+                        <p style="font-size:11px;color:#64748b;">${new Date(order.createdAt).toLocaleString()}</p>
+                    </div>
+                    <div>
+                        <h4 style="color:#e2e8f0;margin-bottom:8px;">🚚 Tracking</h4>
+                        ${vehicle ? `<p>${vehicle.number} (${vehicle.type}) — ${vehicle.driver}</p><p style="font-size:12px;color:#94a3b8;">${vehicle.lat.toFixed(4)}, ${vehicle.lng.toFixed(4)}</p>` : '<p style="color:#94a3b8;">No vehicle assigned</p>'}
+                        <div style="margin-top:10px;">
+                            <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;"><span>Progress</span><span>${progress}%</span></div>
+                            <div class="progress-track"><div class="fill" style="width:${progress}%;background:${progress===100?'#10b981':'#3b82f6'};"></div></div>
+                        </div>
+                        <p style="font-size:12px;color:#64748b;margin-top:6px;">${progress===100?'✅ Delivered':progress>50?'🚚 In transit':'📦 Processing'}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // TABS
+        // ============================================
+        function switchTab(name) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + name).classList.add('active');
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                if (el.textContent.toLowerCase().includes(name)) el.classList.add('active');
+            });
+            if (name === 'analytics') setTimeout(renderCharts, 100);
+        }
+
+        // ============================================
+        // TOAST
+        // ============================================
+        function toast(msg) {
+            const old = document.querySelector('.toast');
+            if (old) old.remove();
+            const el = document.createElement('div');
+            el.className = 'toast';
+            el.textContent = msg;
+            document.body.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0';
+                setTimeout(() => el.remove(), 400); }, 3500);
+        }
+
+        // ============================================
+        // GLOBALS
+        // ============================================
+        window.startSim = startSim;
+        window.resetSim = resetSim;
+        window.addOrder = addOrder;
+        window.switchTab = switchTab;
+        window.trackOrder = trackOrder;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            init();
+            document.getElementById('trackInput').addEventListener('keypress', e => { if (e.key === 'Enter') trackOrder(); });
+        });
+    </script>
+</body>
+</html>

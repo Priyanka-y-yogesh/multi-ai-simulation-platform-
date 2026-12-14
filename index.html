@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+    <title>AURORA — Smart City Simulation Platform</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/theme.css"/>
+    <link rel="stylesheet" href="css/base.css"/>
+    <link rel="stylesheet" href="css/navbar.css"/>
+    <link rel="stylesheet" href="css/pages.css"/>
+    <link rel="stylesheet" href="css/components.css"/>
+    
+    <!-- Leaflet CSS & JS, Chart.js -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- ============ NAVIGATION BAR ============ -->
+<nav id="navbar">
+    <div class="nav-left">
+        <span class="nav-brand">🌆 AURORA</span>
+    </div>
+    <div class="nav-center">
+        <button data-page="dashboard" class="active">📊 Dashboard</button>
+        <button data-page="map">🗺️ Map</button>
+        <button data-page="analytics">📈 Analytics</button>
+        <button data-page="agents">🤖 Agents</button>
+        <button data-page="events">⚡ Events</button>
+        <button data-page="policies">📋 Policies</button>
+        <button data-page="settings">⚙️ Settings</button>
+        <a href="/html/pages/supplychain-content.html" style="color: #10b981; font-weight: bold; border: 1px solid #10b98144; background: #10b98111; padding: 8px 16px; border-radius: 6px; text-decoration: none; display: inline-block;">📦 Supply Chain</a>
+    </div>
+    <div class="nav-right">
+        <span class="status-dot" id="ws-status"></span>
+        <span class="status-text" id="ws-status-text">Disconnected</span>
+    </div>
+</nav>
+
+<!-- ============ MAIN APP ============ -->
+<div id="app">
+    <!-- Dashboard Page -->
+    <div id="page-dashboard" style="display:block;"></div>
+    
+    <!-- Map Page -->
+    <div id="page-map" style="display:none;"></div>
+    
+    <!-- Analytics Page -->
+    <div id="page-analytics" style="display:none;"></div>
+    
+    <!-- Agents Page -->
+    <div id="page-agents" style="display:none;"></div>
+    
+    <!-- Events Page -->
+    <div id="page-events" style="display:none;"></div>
+    
+    <!-- Policies Page -->
+    <div id="page-policies" style="display:none;"></div>
+    
+    <!-- Settings Page -->
+    <div id="page-settings" style="display:none;"></div>
+</div>
+
+<!-- ============ SUPPLY CHAIN CONTAINER (kept for compatibility) ============ -->
+<div id="supplychain-container" style="display:none; padding: 20px; width: 100%; min-height: 500px; background: #0a0f1a;"></div>
+
+<!-- ============ CONTROL BAR ============ -->
+<div id="control-bar" style="
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 12px 20px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    z-index: 999;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+">
+    <button id="btn-run" class="ctrl-btn primary" style="
+        background: #3b82f6;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.2s;
+    ">
+        ▶ Run
+    </button>
+    <button id="btn-pause" class="ctrl-btn" style="
+        display: none;
+        background: #f59e0b;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.2s;
+    ">
+        ⏸ Pause
+    </button>
+    <button id="btn-reset" class="ctrl-btn danger" style="
+        background: #ef4444;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.2s;
+    ">
+        🔄 Reset
+    </button>
+    <span style="
+        color: #94a3b8;
+        font-size: 12px;
+        padding-left: 12px;
+        border-left: 1px solid rgba(255,255,255,0.1);
+    ">
+        Status: <span id="sim-status" style="color: #ef4444;">Stopped</span>
+    </span>
+</div>
+
+<!-- ============ SCRIPTS ============ -->
+<!-- Core -->
+<script src="js/config.js"></script>
+<script src="js/state.js"></script>
+
+<!-- Utils -->
+<script src="js/utils/helpers.js"></script>
+<script src="js/utils/formatting.js"></script>
+<script src="js/utils/logging.js"></script>
+<script src="js/utils/tooltips.js"></script>
+
+<!-- Connection -->
+<script src="js/connection.js"></script>
+
+<!-- Navigation Bridge -->
+<script src="js/navigation.js"></script>
+
+<!-- Tour -->
+<script src="js/tour.js"></script>
+
+<!-- Rendering -->
+<script src="js/rendering/map-leaflet.js"></script>
+<script src="js/rendering/canvas.js"></script>
+<script src="js/rendering/chart.js"></script>
+<script src="js/rendering/metrics.js"></script>
+
+<!-- Core Simulation -->
+<script src="js/core/pathfinding.js"></script>
+<script src="js/core/events.js"></script>
+<script src="js/core/metrics.js"></script>
+<script src="js/core/simulation.js"></script>
+
+<!-- UI Pages -->
+<script src="js/ui/dashboard.js"></script>
+<script src="js/ui/map.js"></script>
+<script src="js/ui/analytics.js"></script>
+<script src="js/ui/agents.js"></script>
+<script src="js/ui/events.js"></script>
+<script src="js/ui/policies.js"></script>
+<script src="js/ui/settings.js"></script>
+
+<!-- Entry Point -->
+<script src="js/init.js"></script>
+
+</body>
+</html>
